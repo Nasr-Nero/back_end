@@ -25,14 +25,27 @@ class DatabasePoolShutdown implements OnApplicationShutdown {
     {
       provide: PG_POOL,
       useFactory: async () => {
-        const pool = new Pool({
-          host: process.env.DB_HOST || process.env.DATABASE_HOST || '127.0.0.1',
-          port: Number(process.env.DB_PORT || process.env.DATABASE_PORT) || 5432,
-          user: process.env.DB_USER || process.env.DATABASE_USER || 'postgres',
-          password:
-            process.env.DB_PASSWORD || process.env.DATABASE_PASSWORD || 'postgres',
-          database: process.env.DB_NAME || process.env.DATABASE_NAME || 'taskd',
-        });
+        const pool = process.env.DATABASE_URL
+          ? new Pool({ connectionString: process.env.DATABASE_URL })
+          : new Pool({
+              host: process.env.DB_HOST || process.env.DATABASE_HOST || '127.0.0.1',
+              port: Number(process.env.DB_PORT || process.env.DATABASE_PORT) || 5432,
+              user:
+                process.env.DB_USER ||
+                process.env.DATABASE_USER ||
+                process.env.POSTGRES_USER ||
+                'postgres',
+              password:
+                process.env.DB_PASSWORD ||
+                process.env.DATABASE_PASSWORD ||
+                process.env.POSTGRES_PASSWORD ||
+                'postgres',
+              database:
+                process.env.DB_NAME ||
+                process.env.DATABASE_NAME ||
+                process.env.POSTGRES_DB ||
+                'taskd',
+            });
 
         const client = await pool.connect();
         try {

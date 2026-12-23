@@ -19,6 +19,13 @@ function getSessionCookieName(): string {
   return process.env.SESSION_COOKIE_NAME || 'taskd_session';
 }
 
+function isSecureCookie(): boolean {
+  if (process.env.COOKIE_SECURE !== undefined) {
+    return process.env.COOKIE_SECURE === 'true';
+  }
+  return process.env.NODE_ENV === 'production';
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -51,20 +58,22 @@ export class AuthController {
 
   @Post('logout')
   logout(@Res({ passthrough: true }) response: Response) {
+    const secure = isSecureCookie();
     response.clearCookie(getSessionCookieName(), {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      secure,
+      sameSite: secure ? 'none' : 'lax',
       path: '/',
     });
     return { message: 'Session fermée' };
   }
 
   private setSessionCookie(response: Response, token: string): void {
+    const secure = isSecureCookie();
     response.cookie(getSessionCookieName(), token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      secure,
+      sameSite: secure ? 'none' : 'lax',
       path: '/',
       maxAge: SESSION_MAX_AGE_MS,
     });

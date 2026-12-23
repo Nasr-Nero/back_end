@@ -22,8 +22,8 @@ async function bootstrap() {
           'JWT_SECRET doit contenir au moins 32 octets aléatoires',
         );
       }
-      if (!process.env.FRONTEND_ORIGIN) {
-        throw new Error('FRONTEND_ORIGIN doit être configuré en production');
+      if (!process.env.FRONTEND_ORIGIN && !process.env.CORS_ORIGIN) {
+        throw new Error('FRONTEND_ORIGIN (ou CORS_ORIGIN) doit être configuré en production');
       }
     } catch (error) {
       await app.close();
@@ -33,7 +33,7 @@ async function bootstrap() {
 
   app.enableShutdownHooks();
   const allowedOrigins = (
-    process.env.FRONTEND_ORIGIN || 'http://localhost:3000'
+    process.env.FRONTEND_ORIGIN || process.env.CORS_ORIGIN || 'http://localhost:3000'
   )
     .split(',')
     .map((origin) => origin.trim())

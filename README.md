@@ -102,7 +102,7 @@ valeurs de remplacement.
 
 ```powershell
 pnpm run build
-pnpm test -- --runInBand
+pnpm test --runInBand
 ```
 
 Le test e2e et les routes nécessitent une base PostgreSQL configurée et

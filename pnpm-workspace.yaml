@@ -1,2 +1,6 @@
 allowBuilds:
-  '@scarf/scarf': set this to true or false
+  '@parcel/watcher': false
+  '@scarf/scarf': false
+  ejs: false
+  highlight.js: false
+  pnpm: false

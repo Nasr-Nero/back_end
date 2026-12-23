@@ -64,7 +64,7 @@ export class UploadsController {
     if (!file) {
       throw new BadRequestException('Un fichier est requis');
     }
-    return this.uploadsService.register(file, user.id);
+    return { data: await this.uploadsService.register(file, user.id) };
   }
 
   @Get(':id')
