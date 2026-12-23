@@ -1,22 +1,12 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
-describe('AppController', () => {
-  let appController: AppController;
+describe('US-01 Message d accueil de l API', () => {
+  it('Given the application service, When the root endpoint is called, Then it returns the greeting', () => {
+    const controller = new AppController(new AppService());
 
-  beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
-      controllers: [AppController],
-      providers: [AppService],
-    }).compile();
+    const result = controller.getHello();
 
-    appController = app.get<AppController>(AppController);
-  });
-
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
-    });
+    expect(result).toBe('Hello World!');
   });
 });
