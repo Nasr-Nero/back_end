@@ -51,7 +51,7 @@ read_deploy_env() {
     || ENV_ERRORS+=("deploy.env : COMPONENT doit valoir frontend ou backend (valeur lue : ${VALUES[COMPONENT]})")
   for key in PORT_DEV PORT_PROD; do
     [[ "${VALUES[$key]}" =~ ^(300[0-9]|301[0-5])$ ]] \
-      || ENV_ERRORS+=("deploy.env : $key doit être un entier entre 3000 et 3015 (valeur lue : ${VALUES[$key]})")
+      || ENV_ERRORS+=("deploy.env : $key doit être un entier entre 3000 et 3079 (valeur lue : ${VALUES[$key]})")
   done
   [[ "${VALUES[APP_PORT]}" =~ ^[0-9]{4,5}$ ]] \
     || ENV_ERRORS+=("deploy.env : APP_PORT doit être un numéro de port (valeur lue : ${VALUES[APP_PORT]})")
@@ -71,7 +71,7 @@ read_deploy_env() {
     if [[ "${VALUES[COMPONENT]}" == "frontend" ]]; then
       ENV_ERRORS+=("deploy.env : un frontend utilise B (dev) et B+2 (prod) avec B = 3000, 3004, 3008 ou 3012 (lu : $dev et $prod)")
     else
-      ENV_ERRORS+=("deploy.env : un backend utilise B+1 (dev) et B+3 (prod) avec B = 3000, 3004, 3008 ou 3012, soit 3001/3003, 3005/3007, 3009/3011 ou 3013/3015 (lu : $dev et $prod)")
+      ENV_ERRORS+=("deploy.env : un backend utilise B+1 (dev) et B+3 (prod) avec B = 3000, 3004, 3008 ou 3012, soit 3001/3003, 3005/3007, 3009/3011 ou 3013/3079 (lu : $dev et $prod)")
     fi
   fi
 }
