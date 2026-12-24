@@ -50,7 +50,8 @@ read_deploy_env() {
   [[ "${VALUES[COMPONENT]}" =~ ^(frontend|backend)$ ]] \
     || ENV_ERRORS+=("deploy.env : COMPONENT doit valoir frontend ou backend (valeur lue : ${VALUES[COMPONENT]})")
   for key in PORT_DEV PORT_PROD; do
-    [[ "${VALUES[$key]}" =~ ^(300[0-9]|301[0-5])$ ]] \
+    [[ "${VALUES[$key]}" =~ ^[0-9]{4}$ ]] \
+      && (( 10#${VALUES[$key]} >= 3000 && 10#${VALUES[$key]} <= 3079 )) \
       || ENV_ERRORS+=("deploy.env : $key doit être un entier entre 3000 et 3079 (valeur lue : ${VALUES[$key]})")
   done
   [[ "${VALUES[APP_PORT]}" =~ ^[0-9]{4,5}$ ]] \
