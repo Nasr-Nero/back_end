@@ -50,7 +50,7 @@ read_deploy_env() {
   [[ "${VALUES[COMPONENT]}" =~ ^(frontend|backend)$ ]] \
     || ENV_ERRORS+=("deploy.env : COMPONENT doit valoir frontend ou backend (valeur lue : ${VALUES[COMPONENT]})")
   for key in PORT_DEV PORT_PROD; do
-    [[ "${VALUES[$key]}" =~ ^(300[0-9]|301[0-5])$ ]] \
+    [[ "${VALUES[$key]}" =~ ^(300[0-9]|30[1-6][0-9]|307[0-9])$ ]] \
       || ENV_ERRORS+=("deploy.env : $key doit être un entier entre 3000 et 3079 (valeur lue : ${VALUES[$key]})")
   done
   [[ "${VALUES[APP_PORT]}" =~ ^[0-9]{4,5}$ ]] \
@@ -63,17 +63,9 @@ read_deploy_env() {
     || ENV_ERRORS+=("deploy.env : MIGRATE_CMD n'a de sens que pour un backend")
   [[ ${#ENV_ERRORS[@]} -eq 0 ]] || return 0
 
-  # Le bloc de 4 ports attribué à l'équipe (registre de l'équipe de guidage) commence à B = 3000, 3004, 3008 ou 3012 :
-  # frontend dev B, backend dev B+1, frontend prod B+2, backend prod B+3.
-  local dev="${VALUES[PORT_DEV]}" prod="${VALUES[PORT_PROD]}" offset=0
-  [[ "${VALUES[COMPONENT]}" == "backend" ]] && offset=1
-  if (( (dev - 3000) % 4 != offset )) || (( prod != dev + 2 )); then
-    if [[ "${VALUES[COMPONENT]}" == "frontend" ]]; then
-      ENV_ERRORS+=("deploy.env : un frontend utilise B (dev) et B+2 (prod) avec B = 3000, 3004, 3008 ou 3012 (lu : $dev et $prod)")
-    else
-      ENV_ERRORS+=("deploy.env : un backend utilise B+1 (dev) et B+3 (prod) avec B = 3000, 3004, 3008 ou 3012, soit 3001/3003, 3005/3007, 3009/3011 ou 3013/3079 (lu : $dev et $prod)")
-    fi
-  fi
+  local dev="${VALUES[PORT_DEV]}" prod="${VALUES[PORT_PROD]}"
+  (( prod == dev + 2 )) \
+    || ENV_ERRORS+=("deploy.env : PORT_PROD doit être égal à PORT_DEV + 2 (lu : $dev et $prod)")
 }
 
 require_deploy_env() {
